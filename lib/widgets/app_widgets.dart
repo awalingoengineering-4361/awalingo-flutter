@@ -71,34 +71,6 @@ class AppButton extends StatelessWidget {
   }
 }
 
-// ─── Progress dot row ─────────────────────────────────────────────────────────
-class OnboardingDots extends StatelessWidget {
-  /// 0-based index of the active dot (0, 1, or 2)
-  final int activeIndex;
-
-  const OnboardingDots({super.key, required this.activeIndex});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(3, (i) {
-        final isActive = i == activeIndex;
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          margin: const EdgeInsets.symmetric(horizontal: 3),
-          width: isActive ? 50 : 10,
-          height: 8,
-          decoration: BoxDecoration(
-            color: isActive ? AppColors.primary : AppColors.dotInactive,
-            borderRadius: BorderRadius.circular(100),
-          ),
-        );
-      }),
-    );
-  }
-}
-
 // ─── Labelled text field ───────────────────────────────────────────────────────
 class AppTextField extends StatelessWidget {
   final String label;
