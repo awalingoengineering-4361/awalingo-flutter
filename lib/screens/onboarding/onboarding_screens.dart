@@ -27,9 +27,9 @@ class Onboarding1Screen extends StatelessWidget {
 
               // Text content
               _OnboardingContent(
-                title: 'Curate Words That Matter',
+                title: 'How well do you know your mother tongue?',
                 subtitle:
-                    'Join the largest community of people preserving mother tongues across the world.',
+                    'Try AwaQuiz and see how much you know about your language.',
                 activeIndex: 0,
                 onSkip: () {
                   OnboardingPrefs.markSeen();
@@ -66,9 +66,9 @@ class Onboarding4Screen extends StatelessWidget {
                 ),
               ),
               _OnboardingContent(
-                title: 'Solve for Your Mother Tongue',
+                title: 'Play, learn and progress',
                 subtitle:
-                    'Every Neo gives your mother tongue a chance to survive in the 21st Century world.',
+                    'Answer fresh questions, track your results and unlock new levels.',
                 activeIndex: 1,
                 onSkip: () {
                   OnboardingPrefs.markSeen();
@@ -105,9 +105,9 @@ class Onboarding5Screen extends StatelessWidget {
                 ),
               ),
               _OnboardingContent(
-                title: 'Made By You For The World',
+                title: 'Choose your community and play',
                 subtitle:
-                    'A modern living dictionary based on your votes, your words. Every vote shapes the future of your mother tongue.',
+                    'Start with a beginner quiz in your community. Quiz entry uses Cowries.',
                 activeIndex: 2,
                 // Last screen — only Continue, no Skip
                 onNext: () {
@@ -188,18 +188,12 @@ class _OnboardingContent extends StatelessWidget {
               ),
               const SizedBox(width: 16),
               Expanded(
-                child: AppButton(
-                  label: 'Next',
-                  onPressed: onNext,
-                ),
+                child: AppButton(label: 'Next', onPressed: onNext),
               ),
             ],
           )
         else
-          AppButton(
-            label: 'Continue',
-            onPressed: onNext,
-          ),
+          AppButton(label: 'Continue', onPressed: onNext),
 
         const SizedBox(height: 16),
       ],
