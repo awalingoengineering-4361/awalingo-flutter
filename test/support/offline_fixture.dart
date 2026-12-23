@@ -72,6 +72,15 @@ class OfflineFixture {
     final select = request.url.queryParameters['select'] ?? '';
     Object? data;
     switch (table) {
+      case 'get_relaunch_campaign_status':
+        data = {
+          'campaignCode': 'awaquiz-relaunch-2026',
+          'state': 'DISABLED',
+          'rewardCowries': 20,
+          'closesAt': null,
+          'claimedAt': null,
+          'cowryBalance': 10,
+        };
       case 'languages':
         data = {'id': 1};
       case 'user_target_languages':

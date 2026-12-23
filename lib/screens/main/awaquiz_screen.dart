@@ -14,6 +14,7 @@ import '../../theme/app_theme.dart';
 import '../../services/auth_provider.dart';
 import '../../widgets/cowry_checkout_webview.dart';
 import '../../widgets/top_up_cowries_modal.dart';
+import '../../widgets/relaunch_gift_prompt.dart';
 
 // ── Stage visual constants ──────────────────────────────────────────────────────
 
@@ -560,6 +561,33 @@ class _AwaQuizScreenState extends State<AwaQuizScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // No Scaffold — rendered inside AppShell so top/bottom nav stay visible.
+    final userId = AuthProvider.of(context).user?.id;
+    return Column(
+      children: [
+        if (userId != null)
+          RelaunchGiftPrompt(
+            key: ValueKey(userId),
+            userId: userId,
+            onAward: () => unawaited(_load()),
+            onPlay: () async {
+              await _load();
+              if (!mounted) return;
+              final beginner = _stages
+                  .where(
+                    (stage) =>
+                        stage.isUnlocked && stage.difficulty.cowryCost == 20,
+                  )
+                  .firstOrNull;
+              if (beginner != null) _onLevelTap(beginner);
+            },
+          ),
+        Expanded(child: _buildQuiz(context)),
+      ],
+    );
+  }
+
+  Widget _buildQuiz(BuildContext context) {
     final c = AppColorScheme.of(context);
     // No Scaffold — rendered inside AppShell so top/bottom nav stay visible.
     return ColoredBox(
