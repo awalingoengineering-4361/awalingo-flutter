@@ -75,6 +75,11 @@ After the command succeeds, inspect
 generic launch check does not replace feature-specific integration tests; add
 those for important user journeys as deterministic fixtures become available.
 
+## Build for real use
+
+- Decide what must survive a refresh, restart, account switch, or change of device. Persist it at the right scope and test those transitions. Use memory for temporary UI state. For a dismissed offer, use localStorage on web and SharedPreferences on Flutter, keyed by account and campaign. Enforce eligibility, claims, and balances on the server.
+- Keep the interface simple and easy to use. Ask what the user would lose if a detail disappeared. Keep what helps them decide, act, understand the result, or avoid a surprise. When a button makes the next step clear, skip the explanation. Keep internal schedules out of the UI unless they affect a decision the user needs to make now.
+
 ## Engineering standard
 
 Preserve unrelated user changes. Keep commits and stack layers cohesive, add

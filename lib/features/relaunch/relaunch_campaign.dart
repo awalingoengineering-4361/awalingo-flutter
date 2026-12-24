@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+const relaunchCampaignCode = 'awaquiz-relaunch-2026';
+
 enum CampaignState { eligible, claimed, notStarted, closed, disabled }
 
 class CampaignStatus {
@@ -14,7 +16,7 @@ class CampaignStatus {
   });
 
   factory CampaignStatus.fromJson(Map<String, dynamic> json) {
-    if (json['campaignCode'] != 'awaquiz-relaunch-2026' ||
+    if (json['campaignCode'] != relaunchCampaignCode ||
         json['rewardCowries'] != 20) {
       throw const FormatException('Unexpected relaunch campaign');
     }
