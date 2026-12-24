@@ -29,7 +29,7 @@ class OfflineFixture {
   late FixtureAuth auth;
   late ThemeNotifier theme;
 
-  Future<void> initialize() async {
+  Future<void> initialize({String userId = 'offline-user'}) async {
     SharedPreferences.setMockInitialValues({});
     await Supabase.initialize(
       url: 'https://offline.test',
@@ -47,7 +47,7 @@ class OfflineFixture {
     // Local-only fixture session: no authentication request or real credentials.
     await Supabase.instance.client.auth.recoverSession(jsonEncode({
       'access_token': 'fixture-token', 'token_type': 'bearer',
-      'user': {'id': 'offline-user', 'aud': 'authenticated',
+      'user': {'id': userId, 'aud': 'authenticated',
         'app_metadata': {}, 'user_metadata': {}, 'created_at': '2026-10-16'},
     }));
     auth = FixtureAuth();

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/relaunch/relaunch_campaign.dart';
@@ -33,6 +34,28 @@ class _RelaunchGiftPromptState extends State<RelaunchGiftPrompt>
   bool get _isCurrent =>
       mounted && _repository.client.auth.currentUser?.id == widget.userId;
 
+  String get _offerKey =>
+      'awalingo:relaunch-offer-seen:$relaunchCampaignCode:${widget.userId}';
+
+  Future<void> _restoreSeenOffer(String key) async {
+    if (_seen.contains(key)) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(key) == true) _seen.add(key);
+    } catch (_) {
+      // Keep the prompt available when device preferences cannot be read.
+    }
+  }
+
+  Future<void> _saveSeenOffer(String key) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(key, true);
+    } catch (_) {
+      // The in-memory flag still works when device preferences are unavailable.
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -56,9 +79,14 @@ class _RelaunchGiftPromptState extends State<RelaunchGiftPrompt>
   Future<void> _refresh() async {
     if (!_isCurrent) return;
     final generation = ++_generation;
+    final offerKey = _offerKey;
     try {
       final status = await _repository.readStatus();
       if (!mounted || !_isCurrent || generation != _generation) return;
+      if (status.state == CampaignState.eligible) {
+        await _restoreSeenOffer(offerKey);
+        if (!mounted || !_isCurrent || generation != _generation) return;
+      }
       final claimedElsewhere =
           _status.value?.state == CampaignState.eligible &&
           status.state == CampaignState.claimed;
@@ -73,7 +101,7 @@ class _RelaunchGiftPromptState extends State<RelaunchGiftPrompt>
             ? minute
             : remaining;
         _refreshTimer = Timer(delay, () => unawaited(_refresh()));
-        if (!_seen.contains(widget.userId) &&
+        if (!_seen.contains(offerKey) &&
             ModalRoute.of(context)?.isCurrent == true) {
           unawaited(_showOffer());
         }
@@ -93,13 +121,14 @@ class _RelaunchGiftPromptState extends State<RelaunchGiftPrompt>
     if (!_isCurrent || _dialogOpen || status?.state != CampaignState.eligible) {
       return;
     }
-    final animateIntro = _seen.add(widget.userId);
+    final offerKey = _offerKey;
+    final animateIntro = _seen.add(offerKey);
+    if (animateIntro) unawaited(_saveSeenOffer(offerKey));
     _dialogOpen = true;
     final play = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (_) => _GiftDialog(
-        initialStatus: status!,
         animateIntro: animateIntro,
         claim: _claim,
       ),
@@ -142,12 +171,10 @@ class _RelaunchGiftPromptState extends State<RelaunchGiftPrompt>
 }
 
 class _GiftDialog extends StatefulWidget {
-  final CampaignStatus initialStatus;
   final bool animateIntro;
   final Future<bool> Function() claim;
 
   const _GiftDialog({
-    required this.initialStatus,
     required this.animateIntro,
     required this.claim,
   });
@@ -270,11 +297,6 @@ class _GiftDialogState extends State<_GiftDialog>
 
   @override
   Widget build(BuildContext context) {
-    final deadline = widget.initialStatus.closesAt?.toLocal();
-    final localizations = MaterialLocalizations.of(context);
-    final dateLabel = deadline == null
-        ? null
-        : '${localizations.formatMediumDate(deadline)} ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(deadline))} ${deadline.timeZoneName}';
     final theme = Theme.of(context);
     final title = _claimed
         ? '20 Cowries added'
@@ -320,23 +342,6 @@ class _GiftDialogState extends State<_GiftDialog>
                             style: theme.textTheme.headlineSmall,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          _claimed
-                              ? 'You’re ready to try AwaQuiz.'
-                              : _closed
-                              ? 'You can still explore AwaQuiz.'
-                              : 'Use your gift to try a beginner AwaQuiz.',
-                          textAlign: TextAlign.center,
-                        ),
-                        if (!_claimed && !_closed && dateLabel != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Text(
-                              'Closes $dateLabel',
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
                         if (_failed)
                           Semantics(
                             liveRegion: true,
